@@ -13,7 +13,7 @@
 
 ## Prerequisites
 
-- Go 1.25+
+- Go 1.26+
 - [`swag`](https://github.com/swaggo/swag#installation) — for generating Swagger docs
 - `docker` — for running the full stack
 
