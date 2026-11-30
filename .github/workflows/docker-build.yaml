@@ -16,7 +16,3 @@ jobs:
     uses: GEWIS/actions/.github/workflows/docker-build.yml@v1.18.1
     with:
       projects: '["."]'
-      docker-registry: 'abc.docker-registry.gewis.nl'
-    secrets:
-      REGISTRY_USERNAME: ${{ secrets.SVC_GH_ABCEOU_USERNAME }}
-      REGISTRY_PASSWORD: ${{ secrets.SVC_GH_ABCEOU_PWD }}
