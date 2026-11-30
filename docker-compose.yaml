@@ -12,7 +12,7 @@ services:
     command: ["sleep", "infinity"]
 
   pdf-compiler:
-    image: abc.docker-registry.gewis.nl/eou/pdf-compiler:latest
+    image: ghcr.io/gewis/pdf-compiler:latest
     ports:
       - "8080:80"
     environment:
