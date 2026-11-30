@@ -2,14 +2,15 @@ package main
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"io"
 	"net/http"
 	"os"
 	"os/exec"
 	"path/filepath"
-	"time"
 	"strings"
+	"time"
 
 	docs "github.com/GEWIS/pdf-compiler/docs"
 	"github.com/go-chi/chi/v5"
@@ -256,7 +257,7 @@ func CompileHTML(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Strip the /Title metadata from the PDF
-	if err := api.RemovePropertiesFile(pdfPath, "", []string{"Title"}, nil); err != nil {
+	if err := api.RemovePropertiesFile(context.Background(), pdfPath, "", []string{"Title"}, nil); err != nil {
 		log.Error().Err(err).Msg("failed to remove PDF properties")
 	}
 
