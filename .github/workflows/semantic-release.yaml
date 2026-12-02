@@ -10,16 +10,15 @@ jobs:
     uses: GEWIS/actions/.github/workflows/versioning.yml@v1.18.1
 
   release-server:
-    uses: GEWIS/actions/.github/workflows/docker-release.yml@v1.18.1
+    uses: GEWIS/actions/.github/workflows/docker-release-trusted.yml@v1
     needs: versioning
     if: ${{ needs.versioning.outputs.next-version != '' }}
     permissions:
       contents: read
-      packages: write
+      id-token: write
     with:
       projects: '["."]'
       version: ${{ needs.versioning.outputs.next-version }}
-      github-registry: 'true'
       docker-paths: '["eou/pdf-compiler"]'
 
   release-client:
