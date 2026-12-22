@@ -21,15 +21,3 @@ jobs:
       version: ${{ needs.versioning.outputs.next-version }}
       docker-paths: '["eou/pdf-compiler"]'
 
-  release-client:
-      uses: GEWIS/actions/.github/workflows/npm-release.yml@v1.22.1
-      needs: versioning
-      if: ${{ needs.versioning.outputs.next-version != '' }}
-      with:
-        node-version: '22.x'
-        version: ${{ needs.versioning.outputs.next-version }}
-        working-directory: './client'
-      secrets:
-        NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
-
-
