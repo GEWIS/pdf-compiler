@@ -20,7 +20,7 @@ RUN apt-get update \
     texlive-binaries \
     texlive-base \
     wget \
-    gnupg \
+    unzip \
     ca-certificates \
     fonts-liberation \
     libasound2 \
@@ -57,12 +57,16 @@ RUN apt-get update \
     curl \
     lsb-release \
     xdg-utils \
- && wget -q -O - https://dl-ssl.google.com/linux/linux_signing_key.pub | gpg --dearmor -o /usr/share/keyrings/google-chrome.gpg \
- && echo "deb [arch=amd64 signed-by=/usr/share/keyrings/google-chrome.gpg] http://dl.google.com/linux/chrome/deb/ stable main" > /etc/apt/sources.list.d/google-chrome.list \
- && apt-get update \
- && apt-get install -y --no-install-recommends google-chrome-stable \
  && apt-get clean \
  && rm -rf /var/lib/apt/lists/*
+
+# chrome-headless-shell starts much faster than full Chrome, which matters as we start one per request
+RUN CHROME_VERSION="$(wget -qO- https://googlechromelabs.github.io/chrome-for-testing/LATEST_RELEASE_STABLE)" \
+ && wget -q -O /tmp/chrome.zip "https://storage.googleapis.com/chrome-for-testing-public/${CHROME_VERSION}/linux64/chrome-headless-shell-linux64.zip" \
+ && unzip -q /tmp/chrome.zip -d /opt \
+ && rm /tmp/chrome.zip \
+ && ln -s /opt/chrome-headless-shell-linux64/chrome-headless-shell /usr/bin/chrome-headless-shell \
+ && chrome-headless-shell --version
 
 COPY --from=builder /app/pdf-compiler .
 COPY --from=builder /app/docs ./docs

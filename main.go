@@ -15,6 +15,8 @@ import (
 	docs "github.com/GEWIS/pdf-compiler/docs"
 	"github.com/go-chi/chi/v5"
 	"github.com/pdfcpu/pdfcpu/pkg/api"
+	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu"
+	"github.com/pdfcpu/pdfcpu/pkg/pdfcpu/model"
 	"github.com/rs/zerolog"
 	"github.com/rs/zerolog/log"
 	httpSwagger "github.com/swaggo/http-swagger/v2"
@@ -25,7 +27,7 @@ var (
 	port        = String("PORT", ":8080")
 	templateDir = String("TEMPLATE_DIR", "templates")
 	logLevel    = String("LOG_LEVEL", "info")
-	chromeBin   = String("PATH_TO_CHROME_BIN", "google-chrome-stable")
+	chromeBin   = String("PATH_TO_CHROME_BIN", "chrome-headless-shell")
 )
 
 // @title PDF Compiler
@@ -190,6 +192,32 @@ func extractLatexError(log string) string {
 	return "Unknown LaTeX error"
 }
 
+// removeTitle removes the /Title property from the PDF at path, if it has one.
+// The file is always rewritten, because that also compresses Chrome's output.
+// api.RemovePropertiesFile does not do this: it fails if there is no title.
+func removeTitle(ctx context.Context, path string) error {
+	in, err := os.ReadFile(path)
+	if err != nil {
+		return err
+	}
+
+	conf := model.NewDefaultConfiguration()
+	conf.Cmd = model.REMOVEPROPERTIES
+	pdf, err := api.ReadValidateAndOptimize(ctx, bytes.NewReader(in), conf, nil)
+	if err != nil {
+		return err
+	}
+	if _, err := pdfcpu.PropertiesRemove(ctx, pdf, []string{"Title"}); err != nil {
+		return err
+	}
+
+	var out bytes.Buffer
+	if err := api.Write(ctx, pdf, &out, conf); err != nil {
+		return err
+	}
+	return os.WriteFile(path, out.Bytes(), 0600)
+}
+
 type CompileHTMLRequest struct {
 	HTML string `json:"html" example:"<html><body><h1>Hello, world!</h1></body></html>"`
 }
@@ -257,7 +285,7 @@ func CompileHTML(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Strip the /Title metadata from the PDF
-	if err := api.RemovePropertiesFile(context.Background(), pdfPath, "", []string{"Title"}, nil); err != nil {
+	if err := removeTitle(r.Context(), pdfPath); err != nil {
 		log.Error().Err(err).Msg("failed to remove PDF properties")
 	}
 
