@@ -60,7 +60,7 @@ All options are read from environment variables (or a `.env` file in the working
 | `PORT` | `:8080` | Listen address (e.g. `:80`) |
 | `TEMPLATE_DIR` | `templates` | Directory added to `TEXINPUTS` for LaTeX templates |
 | `LOG_LEVEL` | `info` | Zerolog level (`trace`, `debug`, `info`, `warn`, `error`) |
-| `PATH_TO_CHROME_BIN` | `google-chrome-stable` | Path or name of the Chrome binary used for HTML→PDF |
+| `PATH_TO_CHROME_BIN` | `chrome-headless-shell` | Path or name of the Chrome binary used for HTML→PDF |
 
 ## API
 
