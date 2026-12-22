@@ -18,6 +18,10 @@ updates:
     assignees:
       - JustSamuel
     rebase-strategy: auto
+    ignore:
+      # typescript-eslint does not support TypeScript 6.1 and up yet
+      - dependency-name: "typescript"
+        versions: [">=6.1.0"]
     groups:
       dev-deps:
         dependency-type: development
